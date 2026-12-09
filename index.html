@@ -734,4 +734,536 @@ body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;ba
 .reel-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:reel 24s linear infinite;animation-delay:calc(var(--i)*6s);z-index:-2}
 body.locked .reel-slide{animation-play-state:paused}
 @keyframes reel{0%{opacity:0;transform:scale(1.02)}4%{opacity:1}25%{opacity:1}29%{opacity:0;transform:scale(1.13)}100%{opacity:0;transform:scale(1.13)}}
-.reel::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(30,4,18,.55) 0%,rgba(30,4,18,.15) 38%,rgba(30,4,18,.3) 48%,
+.reel::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(30,4,18,.55) 0%,rgba(30,4,18,.15) 38%,rgba(30,4,18,.3) 48%,rgba(20,2,12,.93) 100%)}
+.reel-in{padding:0 24px;margin-bottom:76px;text-shadow:0 2px 14px rgba(0,0,0,.85)}
+.reel-cd{display:flex;justify-content:center;gap:clamp(14px,5vw,26px);margin-top:26px}
+.reel-cd div{min-width:54px}.reel-cd b{display:block;font-size:clamp(26px,8vw,38px);font-weight:500;color:var(--ivory)}
+.reel-cd span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.reel-scroll{position:absolute;bottom:26px;left:0;right:0;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);animation:nudge 2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(7px)}}
+.lane{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 24px 26px;margin:6px -24px 0;scrollbar-width:none}
+.lane::-webkit-scrollbar{display:none}
+.pol{flex:0 0 74%;max-width:300px;scroll-snap-align:center;background:#f6efe4;padding:10px 10px 38px;border-radius:4px;box-shadow:calc(var(--lx)*-14px) calc(18px + var(--ly)*-8px) 34px rgba(0,0,0,.6);transform:rotate(var(--r));position:relative}
+.pol i{display:block;aspect-ratio:3/4;background-size:cover;background-position:center;border-radius:2px}
+.pol em{position:absolute;left:0;right:0;bottom:10px;font:italic 16px Georgia,serif;color:#5a2a3a}
+.lane-dots{display:flex;justify-content:center;gap:8px;margin-top:4px}
+.lane-dots u{width:7px;height:7px;border-radius:50%;background:rgba(201,164,106,.35);transition:.3s}
+.lane-dots u.on{background:var(--gold);transform:scale(1.35)}
+@media (prefers-reduced-motion:reduce){.reel-slide:first-child{opacity:1;animation:none}.reel-slide{animation:none}.reel-scroll{animation:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .strip{animation:none !important}
+  .tl-item{opacity:1;transform:none;transition:none}
+  .wax-seal{animation:none}
+  .cd-card,.tilt-card,.strip-3d-shell,.envelope-wrapper{transition:none;transform:none !important}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- Ambient 3D Gold Bokeh Particles -->
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<!-- Top Floating Controls -->
+<div class="top-controls" id="topControls">
+  <button type="button" class="pill-btn" id="audioBtn" aria-label="Toggle ambient piano">Chime: Off</button>
+  <button type="button" class="pill-btn" id="resealBtn" aria-label="Replay 3D envelope">Seal</button>
+</div>
+
+<!-- 3D Velvet & Wax Seal Envelope Gate -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Wedding Invitation Envelope">
+  <div class="gate-stage">
+    <div class="gate-caption">You Are Cordially Invited</div>
+    <div class="envelope-wrapper" id="envWrap">
+      <div class="envelope-3d">
+        <div class="env-card">
+          <div class="env-card-inner">
+            <small>Save The Date</small>
+            <strong>Daniel &amp; Lois</strong>
+            <span>08 &bull; 19 &bull; 2028</span>
+          </div>
+        </div>
+        <div class="env-pocket">
+          <div class="env-flap-left"></div>
+          <div class="env-flap-right"></div>
+          <div class="env-flap-bottom"></div>
+        </div>
+        <div class="env-flap-top">
+          <div class="env-flap-top-face"></div>
+          <div class="env-flap-lining"></div>
+        </div>
+        <button type="button" class="wax-seal" id="openSeal" aria-label="Break wax seal to open invitation">
+          <span>D&amp;L</span>
+        </button>
+      </div>
+    </div>
+    <div class="gate-hint">Tap the gold wax seal to open</div>
+  </div>
+</div>
+
+<main>
+  <!-- Photo-video header -->
+  <section class="reel" id="reel">
+    <div class="reel-slide" style="--i:0;background-image:url(images/daniel-lois-1.jpg);background-position:center 20%"></div><div class="reel-slide" style="--i:1;background-image:url(images/daniel-lois-2.jpg);background-position:center 38%"></div><div class="reel-slide" style="--i:2;background-image:url(images/daniel-lois-traditional-1.jpg);background-position:center 12%"></div><div class="reel-slide" style="--i:3;background-image:url(images/daniel-lois-traditional-2.jpg);background-position:center 15%"></div>
+    <div class="reel-in">
+      <div class="sm">With joy, we invite you to our wedding</div>
+      <h1 style="margin-top:14px">Daniel &amp; Lois</h1>
+      <div class="sm" style="margin-top:14px">Saturday · 19 August 2028</div>
+      <div class="reel-cd"><div><b id="rd">0</b><span>Days</span></div><div><b id="rh">0</b><span>Hrs</span></div><div><b id="rm">0</b><span>Mins</span></div><div><b id="rs">0</b><span>Secs</span></div></div>
+    </div>
+    <div class="reel-scroll">Scroll</div>
+  </section>
+  <!-- Hero & 3D Photo Booth Strip -->
+  <section style="padding-bottom:16px">
+    <div class="booth-stage" id="boothStage">
+      <div class="slot"></div>
+      <div class="wrap">
+        <div class="strip-3d-shell" id="stripShell">
+          <div class="strip" id="strip">
+            <div class="ph" role="img" aria-label="Daniel and Lois photo 1" data-caption="Forever"></div>
+            <div class="ph" role="img" aria-label="Daniel and Lois photo 2" data-caption="Together"></div>
+            <div class="ph" role="img" aria-label="Daniel and Lois photo 3" data-caption="Our Joy"></div>
+            <div class="ph" role="img" aria-label="Daniel and Lois photo 4" data-caption="August 19"></div>
+            <small>08 / 19 / 2028</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sm" style="margin-top:20px">Kingdom Hall of Jehovah’s Witnesses, Umuahia</div>
+  </section>
+
+  <!-- 3D Flip Countdown -->
+  <section>
+    <h2>Countdown</h2>
+    <div style="color:var(--mute);font-style:italic">To the most special day of our lives</div>
+    <div class="rule"></div>
+    <div class="cd">
+      <div class="cd-card" id="card-d"><b id="d">0</b><span>Days</span></div>
+      <div class="cd-card" id="card-h"><b id="h">0</b><span>Hours</span></div>
+      <div class="cd-card" id="card-m"><b id="m">0</b><span>Minutes</span></div>
+      <div class="cd-card" id="card-s"><b id="s">0</b><span>Seconds</span></div>
+    </div>
+  </section>
+
+  <!-- 3D Venue Card: Ceremony -->
+  <section>
+    <div class="tilt-card" data-tilt>
+      <div class="tilt-depth">
+        <div class="sm">The Venue</div>
+        <div class="rule"></div>
+        <h2>Kingdom Hall</h2>
+        <p style="margin-top:14px">
+          of Jehovah’s Witnesses<br>
+          #18b Uyo Street Extension,<br>
+          Amafor Isingwu, Umuahia,<br>
+          Abia State<br>
+          Saturday, August 19, 2028<br>
+          12:00 PM
+        </p>
+        <div class="btn-row">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=5.540575,7.4903" target="_blank" rel="noopener">Open in Maps</a>
+          <a class="btn btn-outline" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Daniel+%26+Lois+Wedding+Ceremony&dates=20280819T110000Z/20280819T130000Z&location=Kingdom+Hall+of+Jehovah%27s+Witnesses%2C+%2318b+Uyo+Street+Extension%2C+Amafor+Isingwu%2C+Umuahia%2C+Abia+State&details=With+joy%2C+we+invite+you+to+celebrate+the+wedding+ceremony+of+Daniel+%26+Lois." target="_blank" rel="noopener">Add to Google Calendar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Venue Card: Reception -->
+  <section>
+    <div class="tilt-card" data-tilt>
+      <div class="tilt-depth">
+        <div class="sm">The Reception</div>
+        <div class="rule"></div>
+        <h2>A12 Hotels</h2>
+        <p style="margin-top:14px">
+          Ochendo Bypass, Bende Rd,<br>
+          Umuahia 440236, Abia<br>
+          Saturday, August 19, 2028<br>
+          2:00 PM
+        </p>
+        <div class="btn-row">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=5.5274163,7.5056909" target="_blank" rel="noopener">Open in Maps</a>
+          <a class="btn btn-outline" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Daniel+%26+Lois+Wedding+Reception&dates=20280819T130000Z/20280819T170000Z&location=A12+Hotels%2C+Ochendo+Bypass%2C+Bende+Rd%2C+Umuahia+440236%2C+Abia&details=Join+us+for+the+wedding+reception+of+Daniel+%26+Lois+at+A12+Hotels." target="_blank" rel="noopener">Add to Google Calendar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Scroll-Driven Love Story -->
+  <!-- Memory Lane -->
+  <section>
+    <div class="sm">Our favourite days</div>
+    <h2 style="margin-top:8px">Memory Lane</h2>
+    <div class="lane" id="lane"><div class="pol" style="--r:-2deg"><i style="background-image:url(images/daniel-lois-1.jpg);background-position:center 20%"></i><em>Forever</em></div><div class="pol" style="--r:1.6deg"><i style="background-image:url(images/daniel-lois-2.jpg);background-position:center 38%"></i><em>Together</em></div><div class="pol" style="--r:-1.2deg"><i style="background-image:url(images/daniel-lois-traditional-1.jpg);background-position:center 12%"></i><em>Our Joy</em></div><div class="pol" style="--r:2deg"><i style="background-image:url(images/daniel-lois-traditional-2.jpg);background-position:center 15%"></i><em>August 19</em></div></div>
+    <div class="lane-dots" id="laneDots"><u class="on"></u><u></u><u></u><u></u></div>
+    <div class="sm" style="margin-top:14px">Swipe to view</div>
+  </section>
+
+  <section>
+    <div class="sm">Our Love Story</div>
+    <div style="color:var(--mute);font-style:italic">It all started with a phone call</div>
+    <div class="rule"></div>
+    <div class="tl-wrap" id="timeline">
+      <div class="tl-track"><div class="tl-fill" id="tlFill"></div></div>
+      <div class="tl-item"><h3>2016: The call</h3><p>It started as an ordinary phone call. There were no fireworks, just two voices on a line and a conversation that went on longer than either of us planned. When we finally hung up, we were both still smiling at our phones and couldn’t quite say why.</p></div>
+      <div class="tl-item"><h3>2017: Just friends</h3><p>One call became many. We talked about everything: our families, our dreams, our bad days and our silly jokes. Before long, whenever something good happened, the first thought was always “I have to tell them.”</p></div>
+      <div class="tl-item"><h3>2018: Growing up, side by side</h3><p>Those were the years we figured out who we were, and somehow we did it together. We learned each other’s laughs, silences and stubborn streaks. Friends kept asking, “So… are you two together?” We always laughed and said, “We’re just friends.” We weren’t fooling anyone, not even ourselves.</p></div>
+      <div class="tl-item"><h3>2019: Finally, us</h3><p>Three years of friendship had quietly turned into something more. One day we stopped pretending and said it out loud. The friend who knew us best became the one we wanted forever, and we started dating.</p></div>
+      <div class="tl-item"><h3>2020: Face to face</h3><p>After all those calls, we finally met in person. The nerves went quiet. Lois smiled, Daniel forgot every word he’d rehearsed, and it felt like meeting someone we had known all our lives. In a way, we had.</p></div>
+      <div class="tl-item"><h3>January 2023: Together again</h3><p>Then came a long pause the world forced on us, and every mile between us was a test. We passed it. When we found each other again it felt as if no time had passed, and every moment felt brand new.</p></div>
+      <div class="tl-item"><h3>2024: Lagos</h3><p>Sea air, slow evenings and plans whispered over dinner. Somewhere between the sunsets, “someday” turned into “our wedding.”</p></div>
+      <div class="tl-item"><h3>2024–2028: The long wait</h3><p>Lois went off to school to earn her professional degree, and the distance came between us once more. Days turned into weeks, weeks into months, and before we knew it four years had flown by. We never stopped loving each other. Constant calls and texts kept us close through the long wait, and finally, the wait was over.</p></div>
+      <div class="tl-item"><h3>August 19, 2028: Forever</h3><p>The two voices on that phone call in 2016 are now about to say “I do” in front of the people we love most. It would mean the world to us to have you there.</p></div>
+    </div>
+  </section>
+
+  <!-- 3D Keepsake RSVP Card -->
+  <section>
+    <div class="rsvp-card">
+      <h2>Will you join us?</h2>
+      <div style="color:var(--mute);font-style:italic">Kindly let us know so we can save you a seat</div>
+      <p style="margin:10px 0 0;color:var(--mute);font-size:16px">This invitation is personal and admits one guest only.</p>
+      <form id="f">
+        <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <div>
+          <label for="n">Your name</label>
+          <input id="n" required maxlength="80" autocomplete="name" placeholder="Enter your full name">
+        </div>
+        <div>
+          <label for="a">Will you attend?</label>
+          <select id="a">
+            <option value="yes">Yes, I’ll be there</option>
+            <option value="no">Sorry, I can’t make it</option>
+          </select>
+        </div>
+        <div>
+          <label for="t">A note for the couple (optional)</label>
+          <textarea id="t" rows="3" maxlength="300" placeholder="Share a blessing or warm wish..."></textarea>
+        </div>
+        <button type="submit" id="go" style="width:100%;margin-top:8px">Send RSVP</button>
+        <div class="msg" id="msg" role="status"></div>
+      </form>
+    </div>
+  </section>
+
+  <div class="footer-seal" aria-label="Daniel and Lois Monogram">D &amp; L</div>
+</main>
+
+<script>
+// 1. Photo strip loader with graceful fallback if local images are absent
+var PHOTOS = [
+  ["images/daniel-lois-1.jpg", "20%"],
+  ["images/daniel-lois-2.jpg", "38%"],
+  ["images/daniel-lois-traditional-1.jpg", "12%"],
+  ["images/daniel-lois-traditional-2.jpg", "15%"]
+];
+document.querySelectorAll("#strip .ph").forEach(function(el, i) {
+  var p = PHOTOS[i];
+  if (!p) return;
+  var img = new Image();
+  img.onload = function() {
+    el.style.backgroundImage = "url('" + p[0] + "')";
+    el.style.backgroundPosition = "center " + p[1];
+  };
+  img.onerror = function() {
+    el.classList.add("fallback");
+  };
+  img.src = p[0];
+});
+
+// 2. 3D Envelope Gate Interaction & Gentle Web Audio Harp/Piano Chime
+var gate = document.getElementById("gate");
+var envWrap = document.getElementById("envWrap");
+var openSeal = document.getElementById("openSeal");
+var topControls = document.getElementById("topControls");
+var strip = document.getElementById("strip");
+var resealBtn = document.getElementById("resealBtn");
+var audioBtn = document.getElementById("audioBtn");
+
+var audioCtx = null, chimeTimer = null, audioOn = false;
+function playWarmChord() {
+  if (!audioOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var notes = [261.63, 329.63, 392.00, 493.88, 587.33]; // Cmaj9 warm voicing
+    var now = audioCtx.currentTime;
+    notes.forEach(function(freq, idx) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.028, now + idx * 0.18 + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.18 + 3.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.18);
+      osc.stop(now + idx * 0.18 + 3.3);
+    });
+  } catch (e) {}
+}
+
+function toggleAudio(forceState) {
+  audioOn = typeof forceState === "boolean" ? forceState : !audioOn;
+  audioBtn.textContent = audioOn ? "Chime: On" : "Chime: Off";
+  clearInterval(chimeTimer);
+  if (audioOn) {
+    playWarmChord();
+    chimeTimer = setInterval(playWarmChord, 5200);
+  }
+}
+audioBtn.addEventListener("click", function() { toggleAudio(); });
+
+function openInvitation() {
+  if (envWrap.classList.contains("opening")) return;
+  light.hold = true;
+  askMotion();
+  envWrap.classList.add("opening");
+  spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 34);
+  setTimeout(function() {
+    gate.classList.add("opened");
+    document.body.classList.remove("locked");
+    topControls.classList.add("visible");
+    strip.classList.add("play");
+  }, 1550);
+}
+
+openSeal.addEventListener("click", function(e) {
+  e.stopPropagation();
+  openInvitation();
+});
+envWrap.addEventListener("click", openInvitation);
+
+resealBtn.addEventListener("click", function() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  envWrap.classList.remove("opening");
+  light.hold = false;
+  gate.classList.remove("opened");
+  document.body.classList.add("locked");
+  topControls.classList.remove("visible");
+  strip.classList.remove("play");
+  void strip.offsetWidth; // reset photo strip animation
+});
+
+// 3. One shared light source drives tilt, shadows and highlights (mouse, phone gyroscope, or gentle idle sway)
+var root = document.documentElement;
+var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var light = { x: 0, y: 0, tx: 0, ty: 0, hold: false, last: 0 };
+function aim(dx, dy) {
+  light.tx = Math.max(-1, Math.min(1, dx));
+  light.ty = Math.max(-1, Math.min(1, dy));
+  light.last = performance.now();
+}
+window.addEventListener("pointermove", function(e) {
+  if (e.pointerType === "touch" || light.hold) return;
+  aim((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
+});
+window.addEventListener("deviceorientation", function(e) {
+  if (e.gamma == null || light.hold) return;
+  aim(e.gamma / 30, (e.beta - 55) / 30);
+});
+function askMotion() {
+  var D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === "function") { D.requestPermission().catch(function() {}); }
+}
+var stripShell = document.getElementById("stripShell");
+var tiltCards = [].slice.call(document.querySelectorAll("[data-tilt]"));
+function frame(t) {
+  if (light.hold) { light.tx = 0; light.ty = 0; }
+  else if (t - light.last > 2500) { light.tx = Math.sin(t / 2300) * 0.4; light.ty = Math.cos(t / 3100) * 0.3; }
+  light.x += (light.tx - light.x) * 0.07;
+  light.y += (light.ty - light.y) * 0.07;
+  root.style.setProperty("--lx", light.x.toFixed(3));
+  root.style.setProperty("--ly", light.y.toFixed(3));
+  if (!gate.classList.contains("opened")) {
+    envWrap.style.transform = "perspective(1100px) rotateY(" + (light.x * 13).toFixed(2) + "deg) rotateX(" + (-light.y * 10).toFixed(2) + "deg)";
+  }
+  stripShell.style.transform = "rotateY(" + (light.x * 14).toFixed(2) + "deg) rotateX(" + (-light.y * 9).toFixed(2) + "deg)";
+  strip.style.setProperty("--glare-x", (light.x * 40 - 25).toFixed(1) + "%");
+  strip.style.setProperty("--glare-y", (light.y * 30 - 10).toFixed(1) + "%");
+  tiltCards.forEach(function(card) {
+    card.style.transform = "perspective(1000px) rotateX(" + (-light.y * 5).toFixed(2) + "deg) rotateY(" + (light.x * 6).toFixed(2) + "deg)";
+    card.style.setProperty("--mx", (50 + light.x * 45).toFixed(1) + "%");
+    card.style.setProperty("--my", (35 + light.y * 45).toFixed(1) + "%");
+  });
+  requestAnimationFrame(frame);
+}
+if (!reduceMotion) requestAnimationFrame(frame);
+
+// 4. 3D Flip Countdown Timer
+var T = new Date(2028, 7, 19, 0, 0, 0).getTime();
+var prevVals = { d: null, h: null, m: null, s: null };
+function setFlipVal(key, val) {
+  var el = document.getElementById(key);
+  var card = document.getElementById("card-" + key);
+  if (prevVals[key] !== val) {
+    el.textContent = val;
+    if (prevVals[key] !== null) {
+      card.classList.remove("flip");
+      void card.offsetWidth;
+      card.classList.add("flip");
+    }
+    prevVals[key] = val;
+  }
+}
+function tick() {
+  var x = Math.max(0, T - Date.now()), p = Math.floor;
+  setFlipVal("d", p(x / 864e5));
+  setFlipVal("h", p(x % 864e5 / 36e5));
+  setFlipVal("m", p(x % 36e5 / 6e4));
+  setFlipVal("s", p(x % 6e4 / 1e3));
+}
+tick();
+setInterval(tick, 1000);
+
+// 5. Scroll-Driven 3D Love Story Timeline
+var tlItems = document.querySelectorAll(".tl-item");
+var tlObserver = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("in-view");
+    }
+  });
+}, { threshold: 0.16 });
+tlItems.forEach(function(item) { tlObserver.observe(item); });
+
+var timelineEl = document.getElementById("timeline");
+var tlFill = document.getElementById("tlFill");
+window.addEventListener("scroll", function() {
+  if (!timelineEl) return;
+  var r = timelineEl.getBoundingClientRect();
+  var viewH = window.innerHeight;
+  var progress = (viewH * 0.65 - r.top) / r.height;
+  progress = Math.max(0, Math.min(1, progress));
+  tlFill.style.height = (progress * 100).toFixed(1) + "%";
+}, { passive: true });
+
+// 6. Ambient 3D Gold Bokeh Particles & Sparkle Bursts
+var canvas = document.getElementById("particles");
+var ctx = canvas.getContext("2d");
+var W = 0, H = 0, bokeh = [], bursts = [];
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+for (var i = 0; i < 38; i++) {
+  var z = Math.random() * 0.85 + 0.15;
+  bokeh.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    z: z,
+    r: (Math.random() * 2.4 + 0.8) * z,
+    vy: -(Math.random() * 0.35 + 0.1) * z,
+    vx: (Math.random() - 0.5) * 0.25 * z,
+    a: Math.random() * 0.55 + 0.15
+  });
+}
+
+function spawnBurst(cx, cy, count) {
+  for (var i = 0; i < count; i++) {
+    var ang = Math.random() * Math.PI * 2;
+    var spd = Math.random() * 5 + 1.8;
+    bursts.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 1.5,
+      r: Math.random() * 3.5 + 1.5,
+      life: 1
+    });
+  }
+}
+
+function renderParticles() {
+  ctx.clearRect(0, 0, W, H);
+  for (var i = 0; i < bokeh.length; i++) {
+    var p = bokeh[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+    if (p.x < -10) p.x = W + 10;
+    if (p.x > W + 10) p.x = -10;
+    var px = p.x - light.x * p.z * 26, py = p.y - light.y * p.z * 16, rr = p.r * (1.6 + p.z * 3.2);
+    var g = ctx.createRadialGradient(px, py, 0, px, py, rr);
+    g.addColorStop(0, "rgba(255,236,190," + p.a + ")");
+    g.addColorStop(0.45, "rgba(235,211,163," + (p.a * 0.55) + ")");
+    g.addColorStop(1, "rgba(235,211,163,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(px, py, rr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (var j = bursts.length - 1; j >= 0; j--) {
+    var b = bursts[j];
+    b.x += b.vx;
+    b.y += b.vy;
+    b.vy += 0.08;
+    b.life -= 0.018;
+    if (b.life <= 0) { bursts.splice(j, 1); continue; }
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(244, 223, 180, " + b.life + ")";
+    ctx.fill();
+  }
+  requestAnimationFrame(renderParticles);
+}
+renderParticles();
+
+// 7. RSVP Form Submission (Preserving Formspree Endpoint)
+var RSVP_URL = "https://formspree.io/f/xoewqkqb";
+document.getElementById("f").onsubmit = function(e) {
+  e.preventDefault();
+  var msg = document.getElementById("msg"), btn = document.getElementById("go");
+  var name = document.getElementById("n").value.trim();
+  if (!name) { msg.textContent = "Please enter your name."; return; }
+  if (document.getElementById("hp").value) { return; }
+  var yes = document.getElementById("a").value == "yes";
+  btn.disabled = true;
+  msg.textContent = "Sending…";
+  fetch(RSVP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      name: name,
+      attending: yes ? "Yes" : "No",
+      note: document.getElementById("t").value.trim(),
+      _subject: "Wedding RSVP: " + name + " (" + (yes ? "Yes" : "No") + ")"
+    })
+  })
+  .then(function(r) {
+    if (r.ok) {
+      msg.textContent = yes
+        ? "Thank you! We can’t wait to celebrate with you."
+        : "Thank you for letting us know. You’ll be missed.";
+      if (yes) {
+        var rect = btn.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top, 42);
+      }
+      document.getElementById("f").reset();
+    } else {
+      msg.textContent = "Couldn’t send your RSVP. Please try again.";
+    }
+    btn.disabled = false;
+  })
+  .catch(function() {
+    msg.textContent = "Couldn’t send your RSVP. Please check your connection and try again.";
+    btn.disabled = false;
+  });
+};
+
+// Header countdown + Memory Lane dots
+(function(){
+  var T2=new Date(2028,7,19,0,0,0).getTime(),ids=["rd","rh","rm","rs"];
+  function t2(){var x=Math.max(0,T2-Date.now()),v=[x/864e5,x%864e5/36e5,x%36e5/6e4,x%6e4/1e3];ids.forEach(function(id,i){document.getElementById(id).textContent=Math.floor(v[i])})}
+  t2();setInterval(t2,1000);
+  var lane=document.getElementById("lane"),dots=document.querySelectorAll("#laneDots u");
+  lane.addEventListener("scroll",function(){var w=lane.scrollWidth-lane.clientWidth,i=Math.round(lane.scrollLeft/w*(dots.length-1));dots.forEach(function(d,k){d.className=k===i?"on":""})},{passive:true});
+})();
+</script>
+</body>
+</html>
