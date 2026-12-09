@@ -6,6 +6,7 @@
 <title>Daniel &amp; Lois — Wedding Invitation</title>
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
+:root{--lx:0;--ly:0;--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 :root{
   --bg:#2e0617;
   --bg2:#3d0b21;
@@ -30,7 +31,6 @@ body{
   line-height:1.6;
   text-align:center;
   overflow-x:hidden;
-  perspective:1400px;
 }
 body.locked{overflow:hidden;height:100vh}
 
@@ -118,7 +118,6 @@ body.locked{overflow:hidden;height:100vh}
   height:min(290px, 60vw);
   position:relative;
   transform-style:preserve-3d;
-  transition:transform .25s ease-out;
   cursor:pointer;
 }
 .envelope-3d{
@@ -128,8 +127,7 @@ body.locked{overflow:hidden;height:100vh}
   transform-style:preserve-3d;
   border-radius:6px;
   box-shadow:
-    0 32px 65px rgba(0,0,0,.78),
-    0 12px 24px rgba(0,0,0,.55),
+
     0 0 0 1px rgba(201,164,106,.32);
   background:linear-gradient(145deg, #4b0d28 0%, #2b0515 100%);
 }
@@ -139,7 +137,7 @@ body.locked{overflow:hidden;height:100vh}
   position:absolute;
   inset:0;
   border-radius:6px;
-  background:radial-gradient(circle at 30% 20%, rgba(235,211,163,.12), transparent 60%);
+  background:radial-gradient(circle at calc(50% + var(--lx)*40%) calc(30% + var(--ly)*40%), rgba(235,211,163,.2), transparent 60%);
   pointer-events:none;
   z-index:2;
 }
@@ -160,7 +158,7 @@ body.locked{overflow:hidden;height:100vh}
   flex-direction:column;
   justify-content:center;
   align-items:center;
-  transform:translateZ(2px) translateY(0);
+  transform:translateZ(1px) translateY(0);
   transition:transform 1.15s cubic-bezier(.22,1,.36,1) .38s;
   z-index:3;
 }
@@ -201,6 +199,8 @@ body.locked{overflow:hidden;height:100vh}
   pointer-events:none;
   border-radius:6px;
   overflow:hidden;
+  transform:translateZ(3px);
+  filter:drop-shadow(0 -5px 9px rgba(0,0,0,.55));
 }
 .env-flap-left{
   position:absolute;
@@ -237,18 +237,19 @@ body.locked{overflow:hidden;height:100vh}
   left:0;
   width:100%;
   height:58%;
+  transform-style:preserve-3d;
   transform-origin:top center;
-  transform:rotateX(0deg) translateZ(6px);
-  transition:transform 1s cubic-bezier(.34,1.3,.64,1);
+  transform:translateZ(4px) rotateX(0deg);
+  transition:transform 1.05s cubic-bezier(.4,.1,.2,1);
   z-index:6;
   pointer-events:none;
 }
 .env-flap-top-face{
   width:100%;
   height:100%;
-  background:linear-gradient(180deg, #5c1133 0%, #3a081e 100%);
+  background:radial-gradient(circle at calc(50% + var(--lx)*40%) calc(20% + var(--ly)*30%), rgba(255,226,170,.22), transparent 65%), linear-gradient(180deg, #5c1133 0%, #3a081e 100%);
   clip-path:polygon(0 0, 100% 0, 50% 100%);
-  filter:drop-shadow(0 8px 14px rgba(0,0,0,.55));
+  backface-visibility:hidden;
   position:relative;
 }
 .env-flap-top-face::after{
@@ -266,7 +267,7 @@ body.locked{overflow:hidden;height:100vh}
   width:78px;
   height:78px;
   margin:-39px 0 0 -39px;
-  border-radius:50%;
+  border-radius:47% 53% 50% 50% / 52% 46% 54% 48%;
   border:0;
   padding:0;
   background:
@@ -282,7 +283,6 @@ body.locked{overflow:hidden;height:100vh}
   place-items:center;
   transform:translateZ(18px);
   transition:transform .45s cubic-bezier(.34,1.56,.64,1), opacity .45s ease;
-  animation:sealPulse 2.8s ease-in-out infinite;
 }
 .wax-seal::before{
   content:"";
@@ -315,11 +315,10 @@ body.locked{overflow:hidden;height:100vh}
   pointer-events:none;
 }
 .envelope-wrapper.opening .env-flap-top{
-  transform:rotateX(180deg) translateZ(1px);
-  z-index:1;
+  transform:translateZ(-1px) rotateX(-180deg);
 }
 .envelope-wrapper.opening .env-card{
-  transform:translateZ(24px) translateY(-48%);
+  transform:translateZ(1px) translateY(-48%);
 }
 .gate-hint{
   font-size:15px;
@@ -403,7 +402,6 @@ h2{font-size:clamp(42px,11vw,60px)}
   width:226px;
   margin:0 auto;
   transform-style:preserve-3d;
-  transition:transform .18s ease-out;
 }
 .strip{
   width:226px;
@@ -412,7 +410,7 @@ h2{font-size:clamp(42px,11vw,60px)}
   padding:11px 11px 38px;
   border-radius:3px;
   box-shadow:
-    0 22px 45px rgba(0,0,0,.68),
+    calc(var(--lx)*-18px) calc(24px + var(--ly)*-12px) 45px rgba(0,0,0,.68),
     0 4px 10px rgba(0,0,0,.45),
     inset 0 0 0 1px rgba(201,164,106,.45);
   transform:rotate(-2deg);
@@ -489,7 +487,7 @@ h2{font-size:clamp(42px,11vw,60px)}
   background:linear-gradient(160deg, rgba(74,14,41,.92) 0%, rgba(34,4,16,.96) 100%);
   border:1px solid rgba(201,164,106,.42);
   box-shadow:
-    0 18px 34px rgba(0,0,0,.55),
+    calc(var(--lx)*-12px) calc(20px + var(--ly)*-10px) 34px rgba(0,0,0,.55),
     inset 0 1px 0 rgba(235,211,163,.25);
   transform-style:preserve-3d;
   transition:transform .45s cubic-bezier(.22,1,.36,1);
@@ -530,11 +528,10 @@ h2{font-size:clamp(42px,11vw,60px)}
   background:linear-gradient(155deg, rgba(68,12,37,.88) 0%, rgba(33,4,16,.94) 100%);
   border:1px solid rgba(201,164,106,.42);
   box-shadow:
-    0 26px 55px rgba(0,0,0,.58),
+    calc(var(--lx)*-20px) calc(28px + var(--ly)*-14px) 55px rgba(0,0,0,.58),
     inset 0 1px 0 rgba(235,211,163,.28);
   transform-style:preserve-3d;
-  transition:transform .22s ease-out, box-shadow .3s ease;
-  overflow:hidden;
+  will-change:transform;
 }
 .tilt-card::before{
   content:"";
@@ -548,11 +545,12 @@ h2{font-size:clamp(42px,11vw,60px)}
   content:"";
   position:absolute;
   inset:0;
+  border-radius:inherit;
   background:radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(235,211,163,.16), transparent 60%);
   pointer-events:none;
 }
 .tilt-depth{
-  transform:translateZ(22px);
+  transform:translateZ(34px);
 }
 .btn-row{
   display:flex;
@@ -668,7 +666,7 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
   border-radius:12px;
   background:linear-gradient(160deg, rgba(68,12,37,.9), rgba(32,4,15,.96));
   border:1px solid rgba(201,164,106,.45);
-  box-shadow:0 28px 60px rgba(0,0,0,.62), inset 0 1px 0 rgba(235,211,163,.25);
+  box-shadow:calc(var(--lx)*-20px) calc(30px + var(--ly)*-14px) 60px rgba(0,0,0,.62), inset 0 1px 0 rgba(235,211,163,.25);
 }
 form{
   display:grid;
@@ -722,6 +720,15 @@ input:focus,select:focus,textarea:focus{
   box-shadow:0 12px 28px rgba(0,0,0,.5);
 }
 
+/* Realism layers: gold-foil flap lining, ground shadow, light sheen, vignette, film grain */
+.env-flap-lining{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);transform:rotateY(180deg);backface-visibility:hidden;background:repeating-linear-gradient(45deg,rgba(120,84,30,.16) 0 2px,transparent 2px 9px),radial-gradient(circle at calc(50% + var(--lx)*40%) 20%,#f6e6c2,#c9a46a 80%)}
+.envelope-wrapper::after{content:"";position:absolute;left:2%;right:2%;bottom:-36px;height:46px;background:radial-gradient(ellipse at center,rgba(0,0,0,.85),transparent 72%);filter:blur(12px);transform:translateX(calc(var(--lx)*-28px)) translateZ(-30px);transition:opacity .6s}
+.envelope-wrapper.opening::after{opacity:0}
+.gate-stage:has(.opening) .gate-caption,.gate-stage:has(.opening) .gate-hint{opacity:0;transition:opacity .35s ease}
+.env-pocket::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at calc(50% + var(--lx)*45%) calc(35% + var(--ly)*45%),rgba(255,226,170,.16),transparent 62%)}
+body::before{content:"";position:fixed;inset:0;z-index:59;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(8,0,4,.55) 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;background:var(--grain);opacity:.3;mix-blend-mode:overlay}
+
 @media (prefers-reduced-motion:reduce){
   .strip{animation:none !important}
   .tl-item{opacity:1;transform:none;transition:none}
@@ -761,6 +768,7 @@ input:focus,select:focus,textarea:focus{
         </div>
         <div class="env-flap-top">
           <div class="env-flap-top-face"></div>
+          <div class="env-flap-lining"></div>
         </div>
         <button type="button" class="wax-seal" id="openSeal" aria-label="Break wax seal to open invitation">
           <span>D&amp;L</span>
@@ -969,25 +977,10 @@ function toggleAudio(forceState) {
 }
 audioBtn.addEventListener("click", function() { toggleAudio(); });
 
-// 3D pointer tilt on envelope before opening
-gate.addEventListener("pointermove", function(e) {
-  if (envWrap.classList.contains("opening")) return;
-  var r = envWrap.getBoundingClientRect();
-  var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-  var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-  dx = Math.max(-1, Math.min(1, dx));
-  dy = Math.max(-1, Math.min(1, dy));
-  envWrap.style.transform = "rotateY(" + (dx * 12).toFixed(2) + "deg) rotateX(" + (-dy * 10).toFixed(2) + "deg)";
-});
-gate.addEventListener("pointerleave", function() {
-  if (!envWrap.classList.contains("opening")) {
-    envWrap.style.transform = "rotateY(0deg) rotateX(0deg)";
-  }
-});
-
 function openInvitation() {
   if (envWrap.classList.contains("opening")) return;
-  envWrap.style.transform = "rotateY(0deg) rotateX(0deg)";
+  light.hold = true;
+  askMotion();
   envWrap.classList.add("opening");
   spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 34);
   setTimeout(function() {
@@ -1007,6 +1000,7 @@ envWrap.addEventListener("click", openInvitation);
 resealBtn.addEventListener("click", function() {
   window.scrollTo({ top: 0, behavior: "smooth" });
   envWrap.classList.remove("opening");
+  light.hold = false;
   gate.classList.remove("opened");
   document.body.classList.add("locked");
   topControls.classList.remove("visible");
@@ -1014,40 +1008,50 @@ resealBtn.addEventListener("click", function() {
   void strip.offsetWidth; // reset photo strip animation
 });
 
-// 3. Interactive 3D Tilt on Photo Strip & Venue Cards
-var boothStage = document.getElementById("boothStage");
+// 3. One shared light source drives tilt, shadows and highlights (mouse, phone gyroscope, or gentle idle sway)
+var root = document.documentElement;
+var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var light = { x: 0, y: 0, tx: 0, ty: 0, hold: false, last: 0 };
+function aim(dx, dy) {
+  light.tx = Math.max(-1, Math.min(1, dx));
+  light.ty = Math.max(-1, Math.min(1, dy));
+  light.last = performance.now();
+}
+window.addEventListener("pointermove", function(e) {
+  if (e.pointerType === "touch" || light.hold) return;
+  aim((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
+});
+window.addEventListener("deviceorientation", function(e) {
+  if (e.gamma == null || light.hold) return;
+  aim(e.gamma / 30, (e.beta - 55) / 30);
+});
+function askMotion() {
+  var D = window.DeviceOrientationEvent;
+  if (D && typeof D.requestPermission === "function") { D.requestPermission().catch(function() {}); }
+}
 var stripShell = document.getElementById("stripShell");
-boothStage.addEventListener("pointermove", function(e) {
-  var r = boothStage.getBoundingClientRect();
-  var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-  var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-  dx = Math.max(-1, Math.min(1, dx));
-  dy = Math.max(-1, Math.min(1, dy));
-  stripShell.style.transform = "rotateY(" + (dx * 15).toFixed(2) + "deg) rotateX(" + (-dy * 10).toFixed(2) + "deg)";
-  strip.style.setProperty("--glare-x", (dx * 40 - 25).toFixed(1) + "%");
-  strip.style.setProperty("--glare-y", (dy * 30 - 10).toFixed(1) + "%");
-});
-boothStage.addEventListener("pointerleave", function() {
-  stripShell.style.transform = "rotateY(0deg) rotateX(0deg)";
-  strip.style.setProperty("--glare-x", "-30%");
-  strip.style.setProperty("--glare-y", "-10%");
-});
-
-document.querySelectorAll("[data-tilt]").forEach(function(card) {
-  card.addEventListener("pointermove", function(e) {
-    var r = card.getBoundingClientRect();
-    var px = (e.clientX - r.left) / r.width;
-    var py = (e.clientY - r.top) / r.height;
-    var rx = (0.5 - py) * 11;
-    var ry = (px - 0.5) * 13;
-    card.style.transform = "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
-    card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
-    card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+var tiltCards = [].slice.call(document.querySelectorAll("[data-tilt]"));
+function frame(t) {
+  if (light.hold) { light.tx = 0; light.ty = 0; }
+  else if (t - light.last > 2500) { light.tx = Math.sin(t / 2300) * 0.4; light.ty = Math.cos(t / 3100) * 0.3; }
+  light.x += (light.tx - light.x) * 0.07;
+  light.y += (light.ty - light.y) * 0.07;
+  root.style.setProperty("--lx", light.x.toFixed(3));
+  root.style.setProperty("--ly", light.y.toFixed(3));
+  if (!gate.classList.contains("opened")) {
+    envWrap.style.transform = "perspective(1100px) rotateY(" + (light.x * 13).toFixed(2) + "deg) rotateX(" + (-light.y * 10).toFixed(2) + "deg)";
+  }
+  stripShell.style.transform = "rotateY(" + (light.x * 14).toFixed(2) + "deg) rotateX(" + (-light.y * 9).toFixed(2) + "deg)";
+  strip.style.setProperty("--glare-x", (light.x * 40 - 25).toFixed(1) + "%");
+  strip.style.setProperty("--glare-y", (light.y * 30 - 10).toFixed(1) + "%");
+  tiltCards.forEach(function(card) {
+    card.style.transform = "perspective(1000px) rotateX(" + (-light.y * 5).toFixed(2) + "deg) rotateY(" + (light.x * 6).toFixed(2) + "deg)";
+    card.style.setProperty("--mx", (50 + light.x * 45).toFixed(1) + "%");
+    card.style.setProperty("--my", (35 + light.y * 45).toFixed(1) + "%");
   });
-  card.addEventListener("pointerleave", function() {
-    card.style.transform = "rotateX(0deg) rotateY(0deg)";
-  });
-});
+  requestAnimationFrame(frame);
+}
+if (!reduceMotion) requestAnimationFrame(frame);
 
 // 4. 3D Flip Countdown Timer
 var T = new Date(2028, 7, 19, 0, 0, 0).getTime();
@@ -1145,9 +1149,14 @@ function renderParticles() {
     if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
     if (p.x < -10) p.x = W + 10;
     if (p.x > W + 10) p.x = -10;
+    var px = p.x - light.x * p.z * 26, py = p.y - light.y * p.z * 16, rr = p.r * (1.6 + p.z * 3.2);
+    var g = ctx.createRadialGradient(px, py, 0, px, py, rr);
+    g.addColorStop(0, "rgba(255,236,190," + p.a + ")");
+    g.addColorStop(0.45, "rgba(235,211,163," + (p.a * 0.55) + ")");
+    g.addColorStop(1, "rgba(235,211,163,0)");
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(235, 211, 163, " + p.a + ")";
+    ctx.arc(px, py, rr, 0, Math.PI * 2);
     ctx.fill();
   }
   for (var j = bursts.length - 1; j >= 0; j--) {
