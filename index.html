@@ -813,39 +813,6 @@ body.locked .reel-slide{animation-play-state:paused}
     </div>
     <div class="reel-scroll">Scroll</div>
   </section>
-  <!-- Hero & 3D Photo Booth Strip -->
-  <section style="padding-bottom:16px">
-    <div class="booth-stage" id="boothStage">
-      <div class="slot"></div>
-      <div class="wrap">
-        <div class="strip-3d-shell" id="stripShell">
-          <div class="strip" id="strip">
-            <div class="ph" role="img" aria-label="Daniel and Lois photo 1" data-caption="Forever"></div>
-            <div class="ph" role="img" aria-label="Daniel and Lois photo 2" data-caption="Together"></div>
-            <div class="ph" role="img" aria-label="Daniel and Lois photo 3" data-caption="Our Joy"></div>
-            <div class="ph" role="img" aria-label="Daniel and Lois photo 4" data-caption="August 19"></div>
-            <small>08 / 19 / 2028</small>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="sm" style="margin-top:20px">Kingdom Hall of Jehovah’s Witnesses, Umuahia</div>
-  </section>
-
-  <!-- 3D Flip Countdown -->
-  <section>
-    <h2>Countdown</h2>
-    <div style="color:var(--mute);font-style:italic">To the most special day of our lives</div>
-    <div class="rule"></div>
-    <div class="cd">
-      <div class="cd-card" id="card-d"><b id="d">0</b><span>Days</span></div>
-      <div class="cd-card" id="card-h"><b id="h">0</b><span>Hours</span></div>
-      <div class="cd-card" id="card-m"><b id="m">0</b><span>Minutes</span></div>
-      <div class="cd-card" id="card-s"><b id="s">0</b><span>Seconds</span></div>
-    </div>
-  </section>
-
   <!-- 3D Venue Card: Ceremony -->
   <section>
     <div class="tilt-card" data-tilt>
@@ -1026,7 +993,6 @@ function openInvitation() {
     gate.classList.add("opened");
     document.body.classList.remove("locked");
     topControls.classList.add("visible");
-    strip.classList.add("play");
   }, 1550);
 }
 
@@ -1043,8 +1009,6 @@ resealBtn.addEventListener("click", function() {
   gate.classList.remove("opened");
   document.body.classList.add("locked");
   topControls.classList.remove("visible");
-  strip.classList.remove("play");
-  void strip.offsetWidth; // reset photo strip animation
 });
 
 // 3. One shared light source drives tilt, shadows and highlights (mouse, phone gyroscope, or gentle idle sway)
@@ -1068,7 +1032,6 @@ function askMotion() {
   var D = window.DeviceOrientationEvent;
   if (D && typeof D.requestPermission === "function") { D.requestPermission().catch(function() {}); }
 }
-var stripShell = document.getElementById("stripShell");
 var tiltCards = [].slice.call(document.querySelectorAll("[data-tilt]"));
 function frame(t) {
   if (light.hold) { light.tx = 0; light.ty = 0; }
@@ -1080,9 +1043,6 @@ function frame(t) {
   if (!gate.classList.contains("opened")) {
     envWrap.style.transform = "perspective(1100px) rotateY(" + (light.x * 13).toFixed(2) + "deg) rotateX(" + (-light.y * 10).toFixed(2) + "deg)";
   }
-  stripShell.style.transform = "rotateY(" + (light.x * 14).toFixed(2) + "deg) rotateX(" + (-light.y * 9).toFixed(2) + "deg)";
-  strip.style.setProperty("--glare-x", (light.x * 40 - 25).toFixed(1) + "%");
-  strip.style.setProperty("--glare-y", (light.y * 30 - 10).toFixed(1) + "%");
   tiltCards.forEach(function(card) {
     card.style.transform = "perspective(1000px) rotateX(" + (-light.y * 5).toFixed(2) + "deg) rotateY(" + (light.x * 6).toFixed(2) + "deg)";
     card.style.setProperty("--mx", (50 + light.x * 45).toFixed(1) + "%");
@@ -1091,32 +1051,6 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 if (!reduceMotion) requestAnimationFrame(frame);
-
-// 4. 3D Flip Countdown Timer
-var T = new Date(2028, 7, 19, 0, 0, 0).getTime();
-var prevVals = { d: null, h: null, m: null, s: null };
-function setFlipVal(key, val) {
-  var el = document.getElementById(key);
-  var card = document.getElementById("card-" + key);
-  if (prevVals[key] !== val) {
-    el.textContent = val;
-    if (prevVals[key] !== null) {
-      card.classList.remove("flip");
-      void card.offsetWidth;
-      card.classList.add("flip");
-    }
-    prevVals[key] = val;
-  }
-}
-function tick() {
-  var x = Math.max(0, T - Date.now()), p = Math.floor;
-  setFlipVal("d", p(x / 864e5));
-  setFlipVal("h", p(x % 864e5 / 36e5));
-  setFlipVal("m", p(x % 36e5 / 6e4));
-  setFlipVal("s", p(x % 6e4 / 1e3));
-}
-tick();
-setInterval(tick, 1000);
 
 // 5. Scroll-Driven 3D Love Story Timeline
 var tlItems = document.querySelectorAll(".tl-item");
